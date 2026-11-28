@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>מערכת משימות</title>
+
+<style>
+
+body{
+    margin:0;
+    font-family:Segoe UI;
+    background:#071b3d;
+    color:white;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+    padding:25px;
+}
+
+.card{
+    background:#102a54;
+    border-radius:20px;
+    padding:25px;
+    box-shadow:0 0 25px rgba(0,0,0,.3);
+}
+
+h1{
+    text-align:center;
+}
+
+input{
+    width:100%;
+    padding:15px;
+    border:none;
+    border-radius:12px;
+    margin-bottom:10px;
+    font-size:16px;
+}
+
+button{
+    border:none;
+    border-radius:12px;
+    padding:12px 20px;
+    cursor:pointer;
+    background:#1f75ff;
+    color:white;
+    font-size:16px;
+}
+
+button:hover{
+    background:#0057e6;
+}
+
+#tasksArea{
+    display:none;
+}
+
+.addRow{
+    display:flex;
+    gap:10px;
+}
+
+.addRow input{
+    flex:1;
+}
+
+.task{
+    margin-top:10px;
+    background:#18396f;
+    padding:15px;
+    border-radius:12px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.completed{
+    text-decoration:line-through;
+    opacity:0.5;
+}
+
+.deleteBtn{
+    background:#dc3545;
+}
+
+@media(max-width:600px){
+
+.addRow{
+    flex-direction:column;
+}
+
+.task{
+    flex-direction:column;
+    gap:10px;
+}
+
+}
+
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<div class="card" id="loginArea">
+
+<h1>🔒 כניסה</h1>
+
+<input
+type="password"
+id="password"
+placeholder="הכנס סיסמה">
+
+<button onclick="login()">
+כניסה
+</button>
+
+</div>
+
+<div class="card" id="tasksArea">
+
+<h1>📋 משימות משותפות</h1>
+
+<div class="addRow">
+
+<input
+id="taskInput"
+placeholder="משימה חדשה">
+
+<button onclick="addTask()">
+הוסף
+</button>
+
+</div>
+
+<div id="taskList"></div>
+
+</div>
+
+</div>
+
+<script type="module">
+
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
+
+import {
+getFirestore,
+collection,
+addDoc,
+onSnapshot,
+deleteDoc,
+doc,
+updateDoc
+}
+from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+
+const firebaseConfig = {
+apiKey: "AIzaSyC81b7lFxJNNoKAU7o2gVw1dZg7VTtkN7w",
+authDomain: "tasks-99f25.firebaseapp.com",
+projectId: "tasks-99f25",
+storageBucket: "tasks-99f25.firebasestorage.app",
+messagingSenderId: "573341803739",
+appId: "1:573341803739:web:7a03d3d21518ea1eea98fe"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+window.login = function(){
+
+let pass =
+document.getElementById('password').value;
+
+if(pass==="1212"){
+
+document.getElementById('loginArea').style.display="none";
+
+document.getElementById('tasksArea').style.display="block";
+
+}else{
+
+alert("סיסמה שגויה");
+
+}
+
+}
+
+window.addTask = async function(){
+
+let txt =
+document.getElementById('taskInput').value;
+
+if(txt==="") return;
+
+await addDoc(
+collection(db,"tasks"),
+{
+text:txt,
+done:false
+}
+);
+
+document.getElementById('taskInput').value="";
+
+}
+
+onSnapshot(collection(db,"tasks"),(snapshot)=>{
+
+let html="";
+
+snapshot.forEach((item)=>{
+
+let task=item.data();
+
+html += `
+
+<div class="task">
+
+<span
+class="${task.done ? 'completed':''}"
+onclick="toggleTask('${item.id}',${task.done})">
+
+${task.text}
+
+</span>
+
+<button
+class="deleteBtn"
+onclick="deleteTask('${item.id}')">
+
+מחק
+
+</button>
+
+</div>
+
+`;
+
+});
+
+document.getElementById("taskList").innerHTML =
+html;
+
+});
+
+window.deleteTask = async function(id){
+
+await deleteDoc(
+doc(db,"tasks",id)
+);
+
+}
+
+window.toggleTask = async function(id,current){
+
+await updateDoc(
+doc(db,"tasks",id),
+{
+done:!current
+}
+);
+
+}
+
+</script>
+
+</body>
+</html>
